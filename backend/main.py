@@ -1,9 +1,11 @@
 """ClaimPilot AI FastAPI Backend (Local + Render Production Ready)."""
+import asyncio
 import logging
 import os
 from datetime import date, timedelta
 from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -269,10 +271,32 @@ def seed_initial_claims(cur):
         insert_claim(cur, s)
 
 
+RENDER_URL = os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")
+KEEP_ALIVE_INTERVAL = int(os.getenv("KEEP_ALIVE_INTERVAL", "600"))  # seconds (default 10 min)
+
+
+async def _keep_alive_loop():
+    """Ping our own /api/health every KEEP_ALIVE_INTERVAL seconds to prevent Render spin-down."""
+    if not RENDER_URL:
+        return  # local dev — skip
+    await asyncio.sleep(30)  # wait for startup to complete
+    logger.info("Keep-alive pinger started → %s/api/health every %ds", RENDER_URL, KEEP_ALIVE_INTERVAL)
+    async with httpx.AsyncClient(timeout=10) as client:
+        while True:
+            try:
+                r = await client.get(f"{RENDER_URL}/api/health")
+                logger.debug("Keep-alive ping: %s", r.status_code)
+            except Exception as exc:
+                logger.warning("Keep-alive ping failed: %s", exc)
+            await asyncio.sleep(KEEP_ALIVE_INTERVAL)
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     bootstrap_database(seed_initial_claims)
+    task = asyncio.create_task(_keep_alive_loop())
     yield
+    task.cancel()
 
 
 app = FastAPI(title="ClaimPilot AI", version="2.0.0", lifespan=lifespan)

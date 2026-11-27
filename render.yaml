@@ -31,3 +31,8 @@ services:
         value: "1"
       - key: CORS_ORIGINS
         value: "*"
+      - key: RENDER_EXTERNAL_URL
+        fromService:
+          name: claimpilot-ai
+          type: web
+          property: host
