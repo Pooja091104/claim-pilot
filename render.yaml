@@ -13,7 +13,7 @@ services:
     name: claimpilot-ai
     runtime: python
     plan: free
-    region: singapore
+    region: oregon
     autoDeploy: true
     healthCheckPath: /api/health
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
