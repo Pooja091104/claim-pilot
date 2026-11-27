@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClaimPilot AI · Cashless Claims &amp; Fraud Copilot</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230D5C63'/><path d='M16 6v20M6 16h20' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#0D5C63"/>
+      <path d="M16 6v20M6 16h20" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M16 6l6 6" stroke="#7AE5EC" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="brand-name">ClaimPilot AI</div>
+      <div class="brand-sub">Explainable Cashless Claims, Fraud &amp; Discharge Copilot</div>
+    </div>
+  </div>
+  <span class="pill-db" id="db-pill"><i></i>PostgreSQL Live</span>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-v="reviewer" aria-selected="true">Insurer Reviewer</button>
+    <button role="tab" data-v="hospital" aria-selected="false">Hospital Desk</button>
+    <button role="tab" data-v="patient" aria-selected="false">Patient Tracker</button>
+    <button role="tab" data-v="analytics" aria-selected="false">TPA Analytics</button>
+  </nav>
+</header>
+
+<main id="app" class="shell"></main>
+
+<dialog id="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div>
+      <h2 style="margin:0">New Cashless Discharge / Pre-Auth Claim</h2>
+      <p style="margin:2px 0 0;color:var(--mute);font-size:13px">Load a clinical preset or paste raw discharge text for AI extraction.</p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sm" type="button" data-preset="clean">Preset: Clean Appendicitis</button>
+      <button class="btn sm" type="button" data-preset="knee">Preset: Knee Implant Gap</button>
+      <button class="btn sm" type="button" data-preset="fraud">Preset: High-Risk Inflation</button>
+    </div>
+  </div>
+
+  <label for="f-text">Discharge Summary Text (AI Auto-Extract)</label>
+  <textarea id="f-text" rows="3" placeholder="Policy: P1001&#10;Hospital: Apollo Hospitals, Greams Road&#10;Diagnosis: Acute appendicitis&#10;Procedure: Laparoscopic appendectomy&#10;Admission date: 2026-11-24&#10;Discharge date: 2026-11-27&#10;Room rent: Rs. 4500"></textarea>
+  <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+    <button class="btn sm" id="extract" type="button">Auto-Fill from Summary</button>
+    <span id="extract-msg" style="font-size:12.5px;color:var(--pass)"></span>
+  </div>
+
+  <div class="g2">
+    <div>
+      <label for="f-policy">Policy Number</label>
+      <select id="f-policy">
+        <option value="P1001">P1001 · Arjun Mehta (Star Health)</option>
+        <option value="P1002">P1002 · Meera Nair (Niva Bupa)</option>
+        <option value="P1003">P1003 · Karthik Sundaram (Care Health)</option>
+        <option value="P1004">P1004 · Ravi Kumar (HDFC ERGO)</option>
+        <option value="P1005">P1005 · Sneha Iyer (ICICI Lombard)</option>
+        <option value="P1006">P1006 · Vikram Malhotra (Star Health)</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-type">Claim Stage</label>
+      <select id="f-type">
+        <option>Final Discharge</option>
+        <option>Pre-Auth</option>
+        <option>Enhancement</option>
+      </select>
+    </div>
+    <div><label for="f-hospital">Hospital</label><input id="f-hospital" value="Apollo Hospitals, Greams Road"></div>
+    <div><label for="f-rent">Room Rent / Day (₹)</label><input id="f-rent" type="number" value="4500"></div>
+    <div><label for="f-diagnosis">Diagnosis</label><input id="f-diagnosis" value="Acute appendicitis"></div>
+    <div><label for="f-procedure">Procedure</label><input id="f-procedure" value="Laparoscopic appendectomy"></div>
+    <div><label for="f-admit">Admission Date</label><input id="f-admit" type="date" value="2026-11-24"></div>
+    <div><label for="f-discharge">Discharge Date</label><input id="f-discharge" type="date" value="2026-11-27"></div>
+  </div>
+
+  <label>Attached Verification Documents</label>
+  <div class="docs-chk" id="f-docs"></div>
+
+  <label for="f-items">Itemized Bill (Name, Category, Qty, Amount — one per line)</label>
+  <textarea id="f-items" rows="4">Room charges, room, 3, 13500
+OT charges, procedure, 1, 24000
+Blood tests, diagnostics, 1, 2200
+Pharmacy, pharmacy, 1, 9800</textarea>
+
+  <div class="actions" style="border:0;padding:0;margin-top:16px;justify-content:flex-end">
+    <button class="btn" id="cancel" type="button">Cancel</button>
+    <button class="btn p" id="send" type="button">Submit &amp; Run AI Adjudication</button>
+  </div>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
